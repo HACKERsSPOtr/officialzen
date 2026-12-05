@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .tool-page { max-width: 900px; margin: 32px auto; padding: 24px; }
+        .panel { background: #171722; border: 1px solid #29293b; border-radius: 14px; padding: 24px; margin-top: 20px; }
+        .muted { color: #9999ad; }
+        label { display: block; margin: 16px 0 8px; color: #c9c9d8; }
+        input, textarea, select {
+            width: 100%; box-sizing: border-box; padding: 12px;
+            border: 1px solid #343449; border-radius: 8px;
+            background: #10101a; color: white;
+        }
+        textarea { min-height: 120px; resize: vertical; }
+        .publish { margin-top: 20px; padding: 13px 22px; border: 0;
+            border-radius: 8px; background: #9147ff; color: white;
+            font-weight: bold; cursor: pointer; }
+        .publish:disabled { opacity: 0.5; cursor: not-allowed; }
+        .notice { margin-top: 16px; padding: 12px; border-radius: 8px; background: #211e2b; }
+        .success { color: #2ecc71; }
+        .warning { color: #f1c40f; }
+    </style>
+</head>
+<body>
+    <main class="tool-page">
+        <%- include("../partials/server-switcher") %>
+        <h1>📝 Announcement Templates</h1>
+        <p class="muted">Start from a built-in template and publish it to <%= guild.name %>.</p>
+
+        <% if (published) { %>
+            <p class="notice success" role="status">Template announcement published successfully.</p>
+        <% } %>
+        <% if (!botEnabled) { %>
+            <p class="notice warning">The bot must be installed and enabled for this server before publishing.</p>
+        <% } %>
+
+        <section class="panel">
+            <form action="/servers/<%= guild.id %>/templates" method="POST">
+                <label for="type">Template</label>
+                <select id="type" name="type" required>
+                    <% templates.forEach(template => { %>
+                        <option value="<%= template.key %>"><%= template.emoji %> <%= template.label %></option>
+                    <% }) %>
+                </select>
+
+                <label for="channelId">Publish channel</label>
+                <select id="channelId" name="channelId" required>
+                    <% channels.forEach(channel => { %>
+                        <option value="<%= channel.id %>"># <%= channel.name %></option>
+                    <% }) %>
+                </select>
+                <% if (channels.length === 0) { %>
+                    <p class="muted">No sendable text or announcement channels are available.</p>
+                <% } %>
+
+                <label for="title">Announcement title</label>
+                <input id="title" name="title" maxlength="253" required>
+
+                <label for="description">Description</label>
+                <textarea id="description" name="description" maxlength="3500" required></textarea>
+
+                <label for="image">Image URL (optional)</label>
+                <input id="image" name="image" type="url" maxlength="2048"
+                       placeholder="https://example.com/image.png">
+
+                <label for="mention">Mention</label>
+                <select id="mention" name="mention">
+                    <option value="none">Nobody</option>
+                    <option value="everyone">@everyone</option>
+                    <option value="here">@here</option>
+                </select>
+
+                <button class="publish" type="submit"
+                    <%= !botEnabled || channels.length === 0 ? "disabled" : "" %>>
+                    Publish template announcement
+                </button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

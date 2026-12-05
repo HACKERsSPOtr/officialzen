@@ -1,0 +1,63 @@
+<style>
+    .server-switcher {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0 0 20px;
+    }
+
+    .server-switcher label {
+        margin: 0;
+        color: #c9c9d8;
+        font-weight: 600;
+    }
+
+    .server-switcher select {
+        width: auto;
+        min-width: 220px;
+        max-width: 100%;
+    }
+
+    .server-tools {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0 0 24px;
+    }
+
+    .server-tools a {
+        color: #d8b4fe;
+        background: #211e2b;
+        border: 1px solid #30283e;
+        border-radius: 7px;
+        padding: 8px 11px;
+        text-decoration: none;
+        font-size: 13px;
+    }
+
+    .server-tools a:hover {
+        border-color: #9b59b6;
+    }
+</style>
+
+<div class="server-switcher">
+    <label for="serverSwitcher">Server</label>
+    <select id="serverSwitcher"
+            aria-label="Switch server"
+            onchange="if (this.value) window.location.href = '/servers/' + encodeURIComponent(this.value)">
+        <% guilds.forEach(server => { %>
+            <option value="<%= server.id %>" <%= server.id === guild.id ? "selected" : "" %>>
+                <%= server.name %>
+            </option>
+        <% }) %>
+    </select>
+</div>
+
+<nav class="server-tools" aria-label="Server tools">
+    <a href="/servers/<%= guild.id %>/announcements">Announcements</a>
+    <a href="/servers/<%= guild.id %>/scheduler">Scheduler</a>
+    <a href="/servers/<%= guild.id %>/generator">AI Generator</a>
+    <a href="/servers/<%= guild.id %>/templates">Templates</a>
+    <a href="/servers/<%= guild.id %>/welcome">Welcome</a>
+    <a href="/servers/<%= guild.id %>/settings">Settings</a>
+</nav>

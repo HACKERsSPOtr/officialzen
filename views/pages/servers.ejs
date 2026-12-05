@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .servers-heading {
+            margin: 35px 0 25px;
+        }
+
+        .server-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .server-card {
+            background: #171520;
+            border: 1px solid #30283e;
+            border-radius: 15px;
+            padding: 22px;
+            transition: 0.2s;
+        }
+
+        .server-card:hover {
+            border-color: #9b59b6;
+            transform: translateY(-4px);
+        }
+
+        .server-top {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .server-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 15px;
+            object-fit: cover;
+            background: #30283e;
+        }
+
+        .server-placeholder {
+            width: 55px;
+            height: 55px;
+            border-radius: 15px;
+            background: #30283e;
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+        }
+
+        .server-name {
+            font-size: 16px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .server-id {
+            color: #999;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .select-server {
+            display: block;
+            text-align: center;
+            background: #8e44ad;
+            color: white;
+            padding: 11px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .select-server:hover {
+            background: #a45bc4;
+        }
+
+        .empty-servers {
+            background: #171520;
+            border: 1px solid #30283e;
+            border-radius: 15px;
+            padding: 35px;
+            text-align: center;
+        }
+
+        .bot-server-status {
+            color: #b8a5c9;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <main class="dashboard">
+        <aside class="sidebar">
+            <h2>OFFICIAL ZEN</h2>
+            <p class="subtitle">ANNOUNCEMENT SYSTEM</p>
+
+            <nav>
+                <a href="/">Overview</a>
+                <a class="active" href="/servers">Servers</a>
+                <a href="/servers">Announcements</a>
+                <a href="/servers">Scheduler</a>
+                <a href="/servers">AI Generator</a>
+                <a href="/servers">Templates</a>
+                <a href="/servers">Settings</a>
+            </nav>
+
+            <div class="sidebar-footer">OFFICIAL ZEN v1.0</div>
+        </aside>
+
+        <section class="main-content">
+            <header>
+                <div>
+                    <p class="subtitle">CONTROL PANEL</p>
+                    <h1>Select Your Server</h1>
+                    <p>Choose a Discord community to manage.</p>
+                </div>
+
+                <div class="user-info">
+                    <% if (user.avatar) { %>
+                        <img
+                            src="https://cdn.discordapp.com/avatars/<%= user.id %>/<%= user.avatar %>.png"
+                            alt="Discord avatar"
+                        >
+                    <% } %>
+                    <span><%= user.global_name || user.username %></span>
+                    <a href="/logout" class="login-button">Logout</a>
+                </div>
+            </header>
+
+            <div class="servers-heading">
+                <h2>Your Discord Servers</h2>
+                <p>Select a server where you have permission to manage it.</p>
+            </div>
+
+            <% if (guilds.length === 0) { %>
+                <div class="empty-servers">
+                    <h2>No manageable servers found</h2>
+                    <p>Make sure you have Manage Server or Administrator permission.</p>
+                </div>
+            <% } else { %>
+                <div class="server-grid">
+                    <% guilds.forEach(guild => { %>
+                        <div class="server-card">
+                            <div class="server-top">
+                                <% if (guild.icon) { %>
+                                    <img
+                                        class="server-icon"
+                                        src="https://cdn.discordapp.com/icons/<%= guild.id %>/<%= guild.icon %>.png"
+                                        alt="Server icon"
+                                    >
+                                <% } else { %>
+                                    <div class="server-placeholder">💜</div>
+                                <% } %>
+
+                                <div>
+                                    <div class="server-name"><%= guild.name %></div>
+                                    <div class="server-id">ID: <%= guild.id %></div>
+                                </div>
+                            </div>
+
+                            <a class="select-server" href="/servers/<%= guild.id %>">
+                                Select Server →
+                            </a>
+                        </div>
+                    <% }) %>
+                </div>
+            <% } %>
+
+            <% if (isBotOwner) { %>
+                <div class="servers-heading">
+                    <h2>Servers Connected to OFFICIAL ZEN</h2>
+                    <p>Current servers the bot has joined, with its command access status.</p>
+                </div>
+
+                <% if (botGuilds.length === 0) { %>
+                    <div class="empty-servers">
+                        <h2>The bot is not connected to any servers</h2>
+                    </div>
+                <% } else { %>
+                    <div class="server-grid">
+                        <% botGuilds.forEach(guild => { %>
+                            <div class="server-card">
+                                <div class="server-name"><%= guild.name %></div>
+                                <div class="server-id">ID: <%= guild.id %></div>
+                                <div class="bot-server-status">
+                                    Commands: <%= guild.enabled ? "Enabled" : "Disabled" %>
+                                </div>
+                            </div>
+                        <% }) %>
+                    </div>
+                <% } %>
+            <% } %>
+        </section>
+    </main>
+</body>
+</html>

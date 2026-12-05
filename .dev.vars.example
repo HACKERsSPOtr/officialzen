@@ -1,0 +1,6 @@
+CLIENT_ID=your-discord-application-client-id
+DISCORD_CLIENT_SECRET=your-discord-oauth-client-secret
+DASHBOARD_URL=http://127.0.0.1:8787
+SESSION_SECRET=replace-with-a-random-secret-at-least-32-bytes
+BOT_API_URL=https://your-bot-api.example
+BOT_API_KEY=replace-with-the-same-strong-key-as-the-bot-api

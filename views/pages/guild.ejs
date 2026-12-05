@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .guild-panel {
+            margin-top: 35px;
+            padding: 30px;
+            background: #171520;
+            border: 1px solid #30283e;
+            border-radius: 16px;
+        }
+
+        .guild-heading {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .guild-heading img {
+            width: 75px;
+            height: 75px;
+            border-radius: 18px;
+        }
+
+        .guild-placeholder {
+            width: 75px;
+            height: 75px;
+            border-radius: 18px;
+            background: #30283e;
+            display: grid;
+            place-items: center;
+            font-size: 30px;
+        }
+
+        .bot-status {
+            margin: 20px 0;
+            padding: 17px;
+            border-radius: 10px;
+            background: #211e2b;
+        }
+
+        .bot-status strong {
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        .status-online {
+            color: #2ecc71;
+        }
+
+        .status-offline {
+            color: #f1c40f;
+        }
+
+        .guild-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .guild-button {
+            padding: 12px 20px;
+            background: #8e44ad;
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .secondary-button {
+            background: #30283e;
+        }
+    </style>
+</head>
+<body>
+    <main class="dashboard">
+        <aside class="sidebar">
+            <h2>OFFICIAL ZEN</h2>
+            <p class="subtitle">ANNOUNCEMENT SYSTEM</p>
+
+            <nav>
+                <a href="/">Overview</a>
+                <a class="active" href="/servers">Servers</a>
+                <a href="/servers/<%= guild.id %>/announcements">Announcements</a>
+                <a href="/servers/<%= guild.id %>/scheduler">Scheduler</a>
+                <a href="/servers/<%= guild.id %>/generator">AI Generator</a>
+                <a href="/servers/<%= guild.id %>/templates">Templates</a>
+                <a href="/servers/<%= guild.id %>/welcome">Welcome</a>
+                <a href="/servers/<%= guild.id %>/settings">Settings</a>
+            </nav>
+
+            <div class="sidebar-footer">OFFICIAL ZEN v1.0</div>
+        </aside>
+
+        <section class="main-content">
+            <%- include("../partials/server-switcher") %>
+            <header>
+                <div>
+                    <p class="subtitle">SERVER CONTROL PANEL</p>
+                    <h1>Server Overview</h1>
+                    <p>Manage your community with OFFICIAL ZEN.</p>
+                </div>
+
+                <div class="user-info">
+                    <% if (user.avatar) { %>
+                        <img
+                            src="https://cdn.discordapp.com/avatars/<%= user.id %>/<%= user.avatar %>.png"
+                            alt="Discord avatar"
+                        >
+                    <% } %>
+                    <span><%= user.global_name || user.username %></span>
+                    <a href="/logout" class="login-button">Logout</a>
+                </div>
+            </header>
+
+            <div class="guild-panel">
+                <div class="guild-heading">
+                    <% if (guild.icon) { %>
+                        <img
+                            src="https://cdn.discordapp.com/icons/<%= guild.id %>/<%= guild.icon %>.png"
+                            alt="Server icon"
+                        >
+                    <% } else { %>
+                        <div class="guild-placeholder">💜</div>
+                    <% } %>
+
+                    <div>
+                        <h2><%= guild.name %></h2>
+                        <p class="subtitle">Discord Server</p>
+                    </div>
+                </div>
+
+                <div class="bot-status">
+                    <% if (botInstalled) { %>
+                        <strong class="status-online">● OFFICIAL ZEN is installed</strong>
+                        <span>Your server is connected to the bot.</span>
+                    <% } else { %>
+                        <strong class="status-offline">● OFFICIAL ZEN is not installed</strong>
+                        <span>Invite the bot to this server to start managing announcements.</span>
+                    <% } %>
+                </div>
+
+                <div class="guild-actions">
+                    <a href="/servers" class="guild-button secondary-button">
+                        ← Back to Servers
+                    </a>
+                    <% if (botInstalled) { %>
+                        <a href="/servers/<%= guild.id %>/scheduler" class="guild-button">
+                            Schedule Announcement
+                        </a>
+                    <% } %>
+
+                    <% if (!botInstalled) { %>
+                        <a
+                            href="https://discord.com/oauth2/authorize?client_id=<%= encodeURIComponent(process.env.CLIENT_ID) %>&scope=bot%20applications.commands&permissions=117760&guild_id=<%= guild.id %>&disable_guild_select=true"
+                            class="guild-button"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Invite OFFICIAL ZEN
+                        </a>
+                    <% } %>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

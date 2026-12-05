@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .welcome-page {
+            width: min(100% - 36px, 1180px);
+            margin: 36px auto;
+            padding: 24px;
+        }
+        .welcome-page h1 {
+            margin: 18px 0 8px;
+            font-family: "Manrope", sans-serif;
+            font-size: clamp(25px, 4vw, 36px);
+            font-weight: 800;
+            letter-spacing: -0.035em;
+        }
+        .welcome-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(300px, 0.85fr);
+            gap: 20px;
+            align-items: start;
+        }
+        .welcome-panel, .preview-panel {
+            padding: 24px;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            background: rgba(17, 24, 39, 0.88);
+        }
+        .welcome-page label { display: block; margin: 16px 0 7px; color: #c9d4e5; }
+        .welcome-page input:not([type="checkbox"]):not([type="color"]),
+        .welcome-page textarea, .welcome-page select {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid var(--border-strong);
+            border-radius: 9px;
+            background: #0c1320;
+            color: var(--text);
+        }
+        .welcome-page textarea { min-height: 120px; resize: vertical; }
+        .welcome-page .content-template { min-height: 74px; }
+        .form-help { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+        .color-row, .toggle-row { display: flex; align-items: center; gap: 12px; }
+        .color-row input { width: 54px; height: 42px; padding: 3px; cursor: pointer; }
+        .toggle-row { margin-top: 20px; }
+        .toggle-row input { width: 18px; height: 18px; accent-color: var(--purple); }
+        .toggle-row label { margin: 0; }
+        .welcome-submit {
+            margin-top: 22px;
+            padding: 12px 18px;
+            border: 0;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #9471ff, #5b86d9);
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .welcome-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+        .welcome-notice {
+            margin: 14px 0;
+            padding: 12px 14px;
+            border: 1px solid rgba(240, 195, 106, 0.25);
+            border-radius: 10px;
+            background: rgba(240, 195, 106, 0.08);
+            color: #f0d99c;
+        }
+        .welcome-notice.success {
+            border-color: rgba(100, 223, 174, 0.24);
+            background: rgba(100, 223, 174, 0.08);
+            color: #9ce8c8;
+        }
+        .preview-message {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+            padding: 16px;
+            border-radius: 11px;
+            background: #313338;
+            color: #dbdee1;
+        }
+        .preview-avatar {
+            display: grid;
+            width: 42px;
+            height: 42px;
+            min-width: 42px;
+            place-items: center;
+            border-radius: 50%;
+            background: #7862d8;
+            font-size: 20px;
+        }
+        .preview-message-body { min-width: 0; flex: 1; }
+        .preview-content { margin: 0 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .preview-embed {
+            padding: 14px;
+            border-left: 4px solid #8054f6;
+            border-radius: 5px;
+            background: #2b2d31;
+        }
+        .preview-embed h2 { margin: 0 0 8px; color: #fff; font-size: 16px; }
+        .preview-embed p { margin: 0; color: #dbdee1; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .preview-embed img {
+            display: none;
+            width: 100%;
+            max-height: 240px;
+            margin-top: 12px;
+            border-radius: 5px;
+            object-fit: cover;
+        }
+        .preview-footer { margin-top: 13px; color: #b5bac1; font-size: 11px; }
+        @media (max-width: 820px) {
+            .welcome-layout { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 520px) {
+            .welcome-page { padding: 12px; }
+            .welcome-panel, .preview-panel { padding: 17px; }
+            .preview-message { padding: 11px; }
+        }
+    </style>
+</head>
+<body>
+    <main class="welcome-page">
+        <%- include("../partials/server-switcher") %>
+        <p class="muted"><%= guild.name %> / Member Experience</p>
+        <h1>👋 Welcome Messages</h1>
+        <p class="muted">Choose a channel and customize the message new members see.</p>
+
+        <% if (saved) { %>
+            <p class="welcome-notice success" role="status">Welcome settings saved.</p>
+        <% } %>
+        <% if (!botInstalled) { %>
+            <p class="welcome-notice">Invite OFFICIAL ZEN to this server before configuring welcome messages.</p>
+        <% } else if (!botEnabled) { %>
+            <p class="welcome-notice">OFFICIAL ZEN is installed but not enabled for this server. Enable the server from the bot owner controls first.</p>
+        <% } %>
+        <% if (botEnabled && !featureEnabled) { %>
+            <p class="welcome-notice">
+                Message delivery is currently off. To enable it, turn on <strong>Server Members Intent</strong>
+                in the Discord Developer Portal, set <code>ENABLE_WELCOME_MESSAGES=true</code> in the bot environment,
+                then restart the bot.
+            </p>
+        <% } %>
+
+        <div class="welcome-layout">
+            <section class="welcome-panel">
+                <form action="/servers/<%= guild.id %>/welcome" method="POST">
+                    <label for="channelId">Welcome channel</label>
+                    <select id="channelId" name="channelId" required>
+                        <option value="">Select a channel</option>
+                        <% channels.forEach(channel => { %>
+                            <option value="<%= channel.id %>" <%= channel.id === settings.channelId ? "selected" : "" %>>
+                                # <%= channel.name %>
+                            </option>
+                        <% }) %>
+                    </select>
+                    <% if (channels.length === 0) { %>
+                        <p class="form-help">No text or announcement channels are available to the bot.</p>
+                    <% } %>
+
+                    <label for="contentTemplate">Message above the embed</label>
+                    <textarea class="content-template" id="contentTemplate" name="contentTemplate"
+                              maxlength="2000"><%= settings.contentTemplate %></textarea>
+                    <p class="form-help">Leave blank to omit it. Use {user} to mention the new member.</p>
+
+                    <label for="titleTemplate">Embed title</label>
+                    <input id="titleTemplate" name="titleTemplate" maxlength="256"
+                           value="<%= settings.titleTemplate %>" required>
+
+                    <label for="descriptionTemplate">Embed message</label>
+                    <textarea id="descriptionTemplate" name="descriptionTemplate"
+                              maxlength="4000" required><%= settings.descriptionTemplate %></textarea>
+                    <p class="form-help">Placeholders: {user}, {username}, {server}, {memberCount}, {joinedAt}</p>
+
+                    <label for="backgroundUrl">Background image URL (optional)</label>
+                    <input id="backgroundUrl" name="backgroundUrl" type="url" maxlength="2048"
+                           placeholder="https://example.com/welcome.png"
+                           value="<%= settings.backgroundUrl %>">
+
+                    <label for="embedColor">Embed accent color</label>
+                    <div class="color-row">
+                        <input id="embedColor" name="color" type="color"
+                               value="#<%= Number(settings.color).toString(16).padStart(6, "0") %>">
+                        <span id="colorValue">#<%= Number(settings.color).toString(16).padStart(6, "0").toUpperCase() %></span>
+                    </div>
+
+                    <div class="toggle-row">
+                        <input id="enabled" name="enabled" type="checkbox" value="true"
+                               <%= settings.enabled ? "checked" : "" %>>
+                        <label for="enabled">Enable welcome messages for this server</label>
+                    </div>
+
+                    <button class="welcome-submit" type="submit"
+                            <%= !botEnabled || channels.length === 0 ? "disabled" : "" %>>
+                        Save welcome settings
+                    </button>
+                </form>
+            </section>
+
+            <section class="preview-panel" aria-live="polite">
+                <h2>Live preview</h2>
+                <p class="form-help">A sample of how the welcome message will appear in Discord.</p>
+                <div class="preview-message" data-server-name="<%= guild.name %>">
+                    <div class="preview-avatar" aria-hidden="true">Z</div>
+                    <div class="preview-message-body">
+                        <p class="preview-content" id="previewContent"></p>
+                        <div class="preview-embed" id="previewEmbed">
+                            <h2 id="previewTitle"></h2>
+                            <p id="previewDescription"></p>
+                            <img id="previewImage" alt="Welcome background preview">
+                            <div class="preview-footer"><%= guild.name %> • Member #<%= Number(guild.approximate_member_count || 24).toLocaleString() %></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+    <script>
+        (() => {
+            const contentInput = document.getElementById("contentTemplate");
+            const titleInput = document.getElementById("titleTemplate");
+            const descriptionInput = document.getElementById("descriptionTemplate");
+            const backgroundInput = document.getElementById("backgroundUrl");
+            const colorInput = document.getElementById("embedColor");
+            const previewContent = document.getElementById("previewContent");
+            const previewTitle = document.getElementById("previewTitle");
+            const previewDescription = document.getElementById("previewDescription");
+            const previewImage = document.getElementById("previewImage");
+            const previewEmbed = document.getElementById("previewEmbed");
+            const colorValue = document.getElementById("colorValue");
+            const previewValues = {
+                user: "@NewMember",
+                username: "NewMember",
+                server: document.querySelector(".preview-message").dataset.serverName,
+                memberCount: "125",
+                joinedAt: "Today at 2:30 PM"
+            };
+
+            function renderPreview(template) {
+                return template.replace(
+                    /\{(user|username|server|memberCount|joinedAt)\}/g,
+                    (placeholder, key) => previewValues[key]
+                );
+            }
+
+            function updatePreview() {
+                previewContent.textContent = renderPreview(contentInput.value);
+                previewTitle.textContent = renderPreview(titleInput.value);
+                previewDescription.textContent = renderPreview(descriptionInput.value);
+                previewEmbed.style.borderLeftColor = colorInput.value;
+                colorValue.textContent = colorInput.value.toUpperCase();
+
+                try {
+                    const url = new URL(backgroundInput.value);
+                    if (url.protocol === "http:" || url.protocol === "https:") {
+                        previewImage.src = url.href;
+                        previewImage.style.display = "block";
+                        return;
+                    }
+                } catch (error) {
+                    // Keep the optional preview image hidden until the URL is valid.
+                }
+
+                previewImage.removeAttribute("src");
+                previewImage.style.display = "none";
+            }
+
+            [
+                contentInput,
+                titleInput,
+                descriptionInput,
+                backgroundInput,
+                colorInput
+            ].forEach(input => input.addEventListener("input", updatePreview));
+
+            updatePreview();
+        })();
+    </script>
+</body>
+</html>

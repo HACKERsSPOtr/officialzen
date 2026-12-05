@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        body { background: #0d0d14; color: #fff; font-family: Arial, sans-serif; }
+        .announcement-page { max-width: 1100px; margin: 40px auto; padding: 24px; }
+        .panel { background: #171722; border: 1px solid #29293b; border-radius: 14px; padding: 24px; margin-top: 20px; }
+        label { display: block; margin: 16px 0 8px; color: #c9c9d8; }
+        input, textarea, select {
+            width: 100%; box-sizing: border-box; padding: 12px;
+            border: 1px solid #343449; border-radius: 8px;
+            background: #10101a; color: white;
+        }
+        textarea { min-height: 120px; resize: vertical; }
+        .publish { margin-top: 20px; padding: 13px 22px; border: 0;
+            border-radius: 8px; background: #9147ff; color: white;
+            font-weight: bold; cursor: pointer; }
+        .publish:disabled { opacity: 0.5; cursor: not-allowed; }
+        .publish-success { color: #2ecc71; }
+        .muted { color: #9999ad; }
+        .discord-preview {
+            display: flex;
+            gap: 12px;
+            background: #313338;
+            padding: 18px;
+            border-radius: 10px;
+            margin-top: 15px;
+            color: #dbdee1;
+        }
+        .discord-avatar {
+            width: 42px;
+            height: 42px;
+            min-width: 42px;
+            border-radius: 50%;
+            background: #9147ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: bold;
+        }
+        .discord-message { flex: 1; min-width: 0; }
+        .discord-header {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .discord-header strong { color: white; }
+        .bot-tag {
+            background: #5865f2;
+            color: white;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        .discord-embed {
+            background: #2b2d31;
+            border-left: 4px solid #9147ff;
+            border-radius: 5px;
+            padding: 16px;
+            max-width: 520px;
+        }
+        .embed-author { font-size: 13px; margin-bottom: 12px; color: #dbdee1; }
+        .discord-embed h3 { color: #fff; margin: 0 0 10px; }
+        .discord-embed p {
+            color: #dbdee1;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+        .embed-image {
+            width: 100%;
+            max-width: 480px;
+            max-height: 300px;
+            object-fit: contain;
+            border-radius: 5px;
+            margin-top: 12px;
+        }
+        .embed-footer { color: #b5bac1; font-size: 12px; margin-top: 14px; }
+        @media (max-width: 560px) {
+            .discord-preview { padding: 12px; }
+            .discord-avatar { width: 34px; height: 34px; min-width: 34px; }
+            .discord-embed { padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <main class="announcement-page">
+        <%- include("../partials/server-switcher") %>
+        <p class="muted"><%= guild.name %> / Scheduler</p>
+        <h1>⏰ Schedule Announcement</h1>
+        <p class="muted">Choose when OFFICIAL ZEN should publish your announcement.</p>
+
+        <% if (scheduled) { %>
+            <p class="publish-success" role="status">Announcement scheduled successfully.</p>
+        <% } %>
+
+        <div class="panel">
+            <form id="schedulerForm"
+                  action="/servers/<%= guild.id %>/scheduler"
+                  method="POST">
+                <label for="channel">Publish channel</label>
+                <select id="channel" name="channelId" required>
+                    <% channels.forEach(channel => { %>
+                        <option value="<%= channel.id %>"># <%= channel.name %></option>
+                    <% }) %>
+                </select>
+                <% if (channels.length === 0) { %>
+                    <p class="muted">No text or announcement channels are available to the bot.</p>
+                <% } %>
+
+                <label for="title">Announcement title</label>
+                <input id="title" name="title" maxlength="256"
+                       placeholder="Enter announcement title" required>
+
+                <label for="description">Description</label>
+                <textarea id="description" name="description" maxlength="4000"
+                          placeholder="Write your announcement..." required></textarea>
+
+                <label for="image">Image URL (optional)</label>
+                <input id="image" name="image" type="url"
+                       placeholder="https://example.com/image.png">
+
+                <label for="thumbnail">Thumbnail URL (optional)</label>
+                <input id="thumbnail" name="thumbnail" type="url"
+                       placeholder="https://example.com/thumbnail.png">
+
+                <label for="footer">Footer text (optional)</label>
+                <input id="footer" name="footer" maxlength="2048"
+                       placeholder="OFFICIAL ZEN • Scheduled Announcement">
+
+                <label for="embedColor">Embed colour</label>
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <input type="color" id="embedColor" name="embedColor"
+                           value="#9147ff"
+                           style="width:65px; height:45px; padding:4px; cursor:pointer;">
+                    <span id="colorValue">#9147FF</span>
+                </div>
+
+                <label for="scheduledLocal">Schedule date and time (your local time)</label>
+                <input id="scheduledLocal" type="datetime-local" required>
+                <input id="scheduledAt" name="scheduledAt" type="hidden">
+                <p class="muted">The time will be converted to UTC when scheduled.</p>
+
+                <button class="publish" type="submit" <%= channels.length === 0 ? "disabled" : "" %>>
+                    Schedule Announcement
+                </button>
+            </form>
+        </div>
+
+        <div class="panel">
+            <h2>Discord Live Preview</h2>
+            <p class="muted">This is how your scheduled announcement will appear.</p>
+
+            <div class="discord-preview">
+                <div class="discord-avatar">Z</div>
+                <div class="discord-message">
+                    <div class="discord-header">
+                        <strong>OFFICIAL ZEN</strong>
+                        <span class="bot-tag">BOT</span>
+                        <span class="muted">Scheduled</span>
+                    </div>
+
+                    <div class="discord-embed">
+                        <img id="previewThumbnail" alt="Announcement thumbnail"
+                             style="display:none; float:right; width:80px; height:80px;
+                                    object-fit:cover; border-radius:8px; margin-left:12px;">
+                        <div class="embed-author">OFFICIAL ZEN • Scheduled Announcement</div>
+                        <h3 id="previewTitle">Announcement title</h3>
+                        <p id="previewDescription">Your announcement description will appear here.</p>
+                        <img id="previewImage" class="embed-image"
+                             alt="Announcement image" style="display:none;">
+                        <div class="embed-footer" id="previewFooter">
+                            OFFICIAL ZEN • Scheduled Announcement
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const titleInput = document.getElementById("title");
+        const descriptionInput = document.getElementById("description");
+        const imageInput = document.getElementById("image");
+        const thumbnailInput = document.getElementById("thumbnail");
+        const footerInput = document.getElementById("footer");
+        const colorInput = document.getElementById("embedColor");
+        const scheduledLocalInput = document.getElementById("scheduledLocal");
+        const scheduledAtInput = document.getElementById("scheduledAt");
+
+        titleInput.addEventListener("input", () => {
+            document.getElementById("previewTitle").textContent =
+                titleInput.value || "Announcement title";
+        });
+
+        descriptionInput.addEventListener("input", () => {
+            document.getElementById("previewDescription").textContent =
+                descriptionInput.value || "Your announcement description will appear here.";
+        });
+
+        imageInput.addEventListener("input", () => {
+            const preview = document.getElementById("previewImage");
+            preview.style.display = imageInput.value ? "block" : "none";
+            preview.src = imageInput.value;
+        });
+
+        thumbnailInput.addEventListener("input", () => {
+            const preview = document.getElementById("previewThumbnail");
+            preview.style.display = thumbnailInput.value ? "block" : "none";
+            preview.src = thumbnailInput.value;
+        });
+
+        footerInput.addEventListener("input", () => {
+            document.getElementById("previewFooter").textContent =
+                footerInput.value || "OFFICIAL ZEN • Scheduled Announcement";
+        });
+
+        colorInput.addEventListener("input", () => {
+            document.querySelector(".discord-embed").style.borderLeftColor =
+                colorInput.value;
+            document.getElementById("colorValue").textContent =
+                colorInput.value.toUpperCase();
+        });
+
+        document.getElementById("schedulerForm").addEventListener("submit", event => {
+            const scheduledDate = new Date(scheduledLocalInput.value);
+            if (Number.isNaN(scheduledDate.getTime())) {
+                event.preventDefault();
+                scheduledLocalInput.setCustomValidity("Choose a valid date and time.");
+                scheduledLocalInput.reportValidity();
+                return;
+            }
+
+            scheduledLocalInput.setCustomValidity("");
+            scheduledAtInput.value = scheduledDate.toISOString();
+        });
+
+        scheduledLocalInput.addEventListener("input", () => {
+            scheduledLocalInput.setCustomValidity("");
+        });
+    </script>
+</body>
+</html>

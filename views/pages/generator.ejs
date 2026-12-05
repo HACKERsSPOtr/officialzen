@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .tool-page { max-width: 900px; margin: 32px auto; padding: 24px; }
+        .panel { background: #171722; border: 1px solid #29293b; border-radius: 14px; padding: 24px; margin-top: 20px; }
+        .muted { color: #9999ad; }
+        label { display: block; margin: 16px 0 8px; color: #c9c9d8; }
+        input, textarea, select {
+            width: 100%; box-sizing: border-box; padding: 12px;
+            border: 1px solid #343449; border-radius: 8px;
+            background: #10101a; color: white;
+        }
+        textarea { min-height: 120px; resize: vertical; }
+        .publish { margin-top: 20px; padding: 13px 22px; border: 0;
+            border-radius: 8px; background: #9147ff; color: white;
+            font-weight: bold; cursor: pointer; }
+        .publish:disabled { opacity: 0.5; cursor: not-allowed; }
+        .notice { margin-top: 16px; padding: 12px; border-radius: 8px; background: #211e2b; }
+        .success { color: #2ecc71; }
+        .warning { color: #f1c40f; }
+    </style>
+</head>
+<body>
+    <main class="tool-page">
+        <%- include("../partials/server-switcher") %>
+        <h1>🎨 AI Image Generator</h1>
+        <p class="muted">Generate an image with Cloudflare AI and post it to a channel in <%= guild.name %>.</p>
+
+        <% if (generated) { %>
+            <p class="notice success" role="status">The generated image was sent to Discord.</p>
+            <% if (!countSaved) { %>
+                <p class="notice warning">The image was sent, but the dashboard generation count could not be saved.</p>
+            <% } %>
+        <% } %>
+        <% if (!configured) { %>
+            <p class="notice warning">Cloudflare AI is not configured. Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in the bot environment.</p>
+        <% } %>
+        <% if (!botEnabled) { %>
+            <p class="notice warning">The bot must be installed and enabled for this server before you can generate images.</p>
+        <% } %>
+
+        <section class="panel">
+            <form action="/servers/<%= guild.id %>/generator" method="POST">
+                <label for="channelId">Post image to</label>
+                <select id="channelId" name="channelId" required>
+                    <% channels.forEach(channel => { %>
+                        <option value="<%= channel.id %>"># <%= channel.name %></option>
+                    <% }) %>
+                </select>
+                <% if (channels.length === 0) { %>
+                    <p class="muted">No sendable text or announcement channels are available.</p>
+                <% } %>
+
+                <label for="prompt">Image prompt</label>
+                <textarea id="prompt" name="prompt" maxlength="1000"
+                          placeholder="Describe the image to create..." required></textarea>
+                <p class="muted">One generation per user every 30 seconds. Prompts are posted with the image in the selected channel.</p>
+
+                <button class="publish" type="submit"
+                    <%= !configured || !botEnabled || channels.length === 0 ? "disabled" : "" %>>
+                    Generate and post image
+                </button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

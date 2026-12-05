@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .tool-page { max-width: 900px; margin: 32px auto; padding: 24px; }
+        .panel { background: #171722; border: 1px solid #29293b; border-radius: 14px; padding: 24px; margin-top: 20px; }
+        .setting-row { display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid #30283e; }
+        .setting-row:last-child { border-bottom: 0; }
+        .setting-label { color: #c9c9d8; }
+        .setting-value { font-weight: 700; }
+        .online { color: #2ecc71; }
+        .offline { color: #f1c40f; }
+        .muted { color: #9999ad; }
+    </style>
+</head>
+<body>
+    <main class="tool-page">
+        <%- include("../partials/server-switcher") %>
+        <h1>⚙️ Server Settings</h1>
+        <p class="muted">Read-only status for <%= guild.name %>. Bot settings and secrets cannot be changed here.</p>
+
+        <section class="panel" aria-label="Current settings">
+            <div class="setting-row">
+                <span class="setting-label">Bot installed in server</span>
+                <span class="setting-value <%= botInstalled ? 'online' : 'offline' %>">
+                    <%= botInstalled ? "Yes" : "No" %>
+                </span>
+            </div>
+            <div class="setting-row">
+                <span class="setting-label">Bot commands enabled</span>
+                <span class="setting-value <%= botEnabled ? 'online' : 'offline' %>">
+                    <%= botEnabled ? "Yes" : "No" %>
+                </span>
+            </div>
+            <div class="setting-row">
+                <span class="setting-label">Bot status</span>
+                <span class="setting-value <%= botOnline ? 'online' : 'offline' %>">
+                    <%= botOnline ? "Online" : "Offline" %>
+                </span>
+            </div>
+            <div class="setting-row">
+                <span class="setting-label">Cloudflare image generation</span>
+                <span class="setting-value <%= imageGeneratorConfigured ? 'online' : 'offline' %>">
+                    <%= imageGeneratorConfigured ? "Configured" : "Not configured" %>
+                </span>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

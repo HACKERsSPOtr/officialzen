@@ -9,7 +9,8 @@ The Discord bot remains a separate, always-on service.
    connected to the repository. Use `npm run build:cloudflare` as the build
    command and `npx wrangler deploy` as the deploy command.
 2. Before the first public request, configure these Worker variables:
-   - `DASHBOARD_URL`: the public HTTPS URL assigned to the Worker.
+   - `DASHBOARD_URL`: the full URL, including `https://`, assigned to the Worker
+     (for example, `https://officialzen.workers.dev`).
    - `CLIENT_ID`: the Discord application's client ID.
    - `BOT_API_URL`: the public HTTPS origin of the separately hosted bot API.
 3. Add these values as **Worker secrets**, not repository files:
@@ -21,6 +22,11 @@ The Discord bot remains a separate, always-on service.
 5. Configure the bot host's API endpoint behind HTTPS and ensure its dashboard
    API accepts the same `BOT_API_KEY`. Do not expose the bot token or SQLite
    database through the website or repository.
+
+The Wrangler config sets `keep_vars: true` so deployments from GitHub do not
+remove variables configured in the Cloudflare dashboard. Verify the dashboard
+values and secrets are present before the first deploy; they are not stored in
+this repository.
 
 Cloudflare Workers uses `cloudflare/worker.mjs`; the build script precompiles
 the EJS views for the Worker runtime. Static files are served from `public/`.

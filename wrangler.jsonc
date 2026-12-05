@@ -2,6 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "official-zen-dashboard",
   "main": "cloudflare/worker.mjs",
+  "keep_vars": true,
   "compatibility_date": "2026-12-05",
   "compatibility_flags": ["nodejs_compat"],
   "assets": {
